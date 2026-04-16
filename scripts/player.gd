@@ -128,7 +128,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("attack") and !attacking and !jumpstate and !divekicking:
 		attacking = true
 		#basic attack code, do the simple attack with no special inputs
-		if is_on_floor() and !crouching:
+		if is_on_floor() and !crouching and !run:
 			match face_left:
 				true:
 					can_run = false
@@ -144,6 +144,17 @@ func _physics_process(delta: float) -> void:
 				false:
 					can_run = false
 					slash_crouch_r()
+		#dash slash
+		elif is_on_floor() and run:
+			match face_left:
+				true:
+					can_run = false
+					dash_slash_l()
+					velocity.x = lerp(velocity.x, velocity.x - 15, 45)
+				false:
+					can_run = false
+					dash_slash_r()
+					velocity.x = lerp(velocity.x, velocity.x + 15, 45)
 		elif !is_on_floor() and vert_direction < 0.7:
 			##these animations need to be replaced with aerial versions later
 			match face_left:
@@ -194,6 +205,7 @@ func _physics_process(delta: float) -> void:
 				print("left close")
 				await get_tree().create_timer(0.2).timeout
 				velocity = Vector2(-200, 800)
+		
 	
 	#prevent x-axis movement while doing the basic attack
 	if is_on_floor() and attacking and !divekicking:
@@ -249,6 +261,18 @@ func _on_boxcontroller_animation_finished(anim_name: StringName) -> void:
 			can_run = true
 			can_jump = true
 			crouching = false
+		"slash_dash_l":
+			can_move = true
+			attacking = false
+			can_run = true
+			can_jump = true
+			crouching = false
+		"slash_dash_r":
+			can_move = true
+			attacking = false
+			can_run = true
+			can_jump = true
+			crouching = false
 
 #------------------------------------------------------------------------------------------------------
 #functions to control animations
@@ -289,3 +313,7 @@ func divekick_r_mid() -> void:
 	boxcontroller.play("divekick_r_mid")
 func divekick_r_close() -> void:
 	boxcontroller.play("divekick_r_close")
+func dash_slash_l() -> void:
+	boxcontroller.play("slash_dash_l")
+func dash_slash_r() -> void:
+	boxcontroller.play("slash_dash_r")
